@@ -1,0 +1,9 @@
+import {NextRequest} from 'next/server';
+import {prisma} from '@/lib/db';
+import {requireActor,errorResponse} from '@/lib/guard';
+import {definitions,isModule,recordSchema} from '@/lib/records';
+import {Role} from '@prisma/client';
+export const dynamic='force-dynamic';
+function modelFor(module:string){return (prisma as any)[module==='inventory'?'inventoryItem':module==='purchaseOrders'?'purchaseOrder':module.slice(0,-1)];}
+export async function GET(request:NextRequest,{params}:{params:{module:string}}){try{if(!isModule(params.module))return Response.json({error:'Not found'},{status:404});const actor=await requireActor(definitions[params.module].roles as unknown as Role[]);const page=Math.max(1,Math.min(10000,Number(request.nextUrl.searchParams.get('page'))||1));const rows=await modelFor(params.module).findMany({where:{tenantId:actor.tenantId},orderBy:{id:'desc'},skip:(page-1)*20,take:20});return Response.json({rows,page});}catch(e){return errorResponse(e);}}
+export async function POST(request:NextRequest,{params}:{params:{module:string}}){try{if(!isModule(params.module))return Response.json({error:'Not found'},{status:404});const actor=await requireActor(definitions[params.module].roles as unknown as Role[]);const parsed=recordSchema(params.module).safeParse(await request.json());if(!parsed.success)return Response.json({error:parsed.error.flatten()},{status:422});const row=await prisma.$transaction(async(tx)=>{const created=await (tx as any)[params.module==='inventory'?'inventoryItem':params.module==='purchaseOrders'?'purchaseOrder':params.module.slice(0,-1)].create({data:{...parsed.data,tenantId:actor.tenantId}});await tx.auditLog.create({data:{tenantId:actor.tenantId,actorId:actor.id,action:'CREATE',entity:params.module,entityId:created.id}});return created;});return Response.json(row,{status:201});}catch(e){return errorResponse(e);}}
