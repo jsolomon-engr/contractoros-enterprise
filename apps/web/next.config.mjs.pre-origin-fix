@@ -1,0 +1,15 @@
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  reactStrictMode: true,
+  output: 'standalone',
+
+  experimental: {
+    serverActions: {
+      allowedOrigins: [
+        'congenial-guide-696rjj44j455crvw7-3000.app.github.dev'
+      ]
+    }
+  }
+};
+
+export default nextConfig;
