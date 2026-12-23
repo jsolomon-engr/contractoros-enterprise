@@ -1,0 +1,16 @@
+.git
+.gitignore
+**/node_modules
+**/.next
+**/.turbo
+**/coverage
+**/*.log
+**/*.bak
+**/*.backup
+.env
+.env.*
+!.env.example
+*.sql
+*.dump
+*.tar
+*.zip

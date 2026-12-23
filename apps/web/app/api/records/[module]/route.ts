@@ -18,7 +18,9 @@ async function actorFor(module:Module){
   if (!(definitions[module].roles as readonly string[]).includes(actor.role)) return null;
   return actor;
 }
-export async function GET(request:NextRequest,{params}:{params:{module:string}}){
+export async function GET(request:NextRequest,{params:paramsPromise}:{params:Promise<{module:string}>}){
+const params = await paramsPromise;
+
   try {
     if(!isModule(params.module)) return Response.json({error:'Not found'},{status:404});
     const actor=await actorFor(params.module);
@@ -30,7 +32,9 @@ export async function GET(request:NextRequest,{params}:{params:{module:string}})
     return Response.json({rows,page});
   } catch(e){return errorResponse(e);}
 }
-export async function POST(request:NextRequest,{params}:{params:{module:string}}){
+export async function POST(request:NextRequest,{params:paramsPromise}:{params:Promise<{module:string}>}){
+const params = await paramsPromise;
+
   try {
     if(!isModule(params.module)) return Response.json({error:'Not found'},{status:404});
     const actor=await actorFor(params.module);
