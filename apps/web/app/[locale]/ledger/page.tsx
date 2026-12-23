@@ -4,6 +4,7 @@ import {prisma} from '@/lib/db';
 import { requireActor } from '@/lib/guard';
 import { canUseLedger } from '@/lib/ledger-access';
 import { ledgerAction } from './actions';
+import ReversalControl from './reversal-control';
 
 export const dynamic = 'force-dynamic';
 const input = 'w-full rounded-md border border-slate-300 bg-transparent p-2';
@@ -35,8 +36,8 @@ export default async function LedgerPage({params, searchParams}: {
     orderBy: [{journal: {postedAt: 'desc'}}, {id: 'desc'}], take: 50,
     include: {account: {select: {code: true, name: true}}, journal: {select: {reference: true, postedAt: true}}},
   });
-  const reversed = new Set((await prisma.journal.findMany({where: {tenantId,
-    id: {in: journals.map(journal => `reversal-${journal.id}`)}}, select: {id: true}})).map(j => j.id));
+  const reversed = new Set((await prisma.accountingPosting.findMany({where:{tenantId,sourceType:'JOURNAL',postingEvent:'REVERSAL'},select:{sourceId:true}})).map(p=>p.sourceId));
+  const testReversals=process.env.V51_TEST_REVERSALS==='enabled' && new URL(process.env.DATABASE_URL||'postgresql://invalid/invalid').pathname==='/contractoros_v45_test';
   const balances = new Map(totals.map(row => [row.accountId, row._sum]));
   const action = ledgerAction.bind(null, params.locale);
   return <div className="space-y-6">
@@ -101,12 +102,12 @@ export default async function LedgerPage({params, searchParams}: {
         <ul className="my-2 text-sm">{journal.lines.map(line => <li key={line.id}>
           {line.account.code}: debit {money(line.debit)}, credit {money(line.credit)}
         </li>)}</ul>
-        {(!journal.postedAt || (!journal.id.startsWith('reversal-') && !reversed.has(`reversal-${journal.id}`))) &&
-          <form action={action}>
-            <input type="hidden" name="journal" value={journal.id} />
-            <input type="hidden" name="operation" value={journal.postedAt ? 'reverse' : 'post'} />
-            <button className={button}>{journal.postedAt ? 'Post reversal' : 'Post journal'}</button>
-          </form>}
+        {!journal.postedAt ? <form action={action}>
+          <input type="hidden" name="journal" value={journal.id}/>
+          <input type="hidden" name="operation" value="post"/>
+          <button className={button}>Post journal</button>
+        </form> : testReversals && !journal.reference.startsWith('REV-') && !reversed.has(journal.id) ?
+          <ReversalControl journalId={journal.id} reference={journal.reference}/> : null}
       </article>)}
     </section>
     <section className="panel space-y-3">

@@ -83,34 +83,21 @@ export async function ledgerAction(locale: string, form: FormData) {
         await tx.journalLine.createMany({data: lines.map(line => ({...line, journalId: journal.id}))});
         await audit('CREATE', 'Journal', journal.id);
         notice = 'Draft journal saved. It does not affect the ledger until posted.';
-      } else if (operation === 'post' || operation === 'reverse') {
+      } else if (operation === 'post') {
         const id = required(form, 'journal', 128);
         const journal = await tx.journal.findFirst({where: {id, tenantId}, include: {lines: true}});
         if (!journal) return invalid('Journal not found.');
         await checkLines(tx, tenantId, journal.lines);
-        if (operation === 'post') {
-          const updated = await tx.journal.updateMany({where: {id, tenantId, postedAt: null}, data: {postedAt: new Date()}});
-          if (updated.count !== 1) invalid('This journal is already posted.');
-          await audit('POST', 'Journal', id);
-          notice = 'Journal posted.';
-        } else {
-          if (!journal.postedAt || id.startsWith('reversal-')) invalid('Only original posted journals can be reversed.');
-          const reversal = await tx.journal.create({data: {
-            id: `reversal-${id}`, tenantId, reference: `REV-${journal.reference}`,
-            description: `Reversal of ${journal.reference}`, postedAt: new Date(),
-          }});
-          await tx.journalLine.createMany({data: journal.lines.map(line => ({
-            journalId: reversal.id, accountId: line.accountId, debit: line.credit, credit: line.debit,
-          }))});
-          await audit('REVERSE', 'Journal', reversal.id);
-          notice = 'Reversal posted. The original journal was preserved.';
-        }
+        const updated = await tx.journal.updateMany({where:{id,tenantId,postedAt:null},data:{postedAt:new Date()}});
+        if(updated.count!==1)invalid('This journal is already posted.');
+        await audit('POST','Journal',id);
+        notice='Journal posted.';
       } else invalid('Unknown ledger action.');
     });
   } catch (e) {
     if (e instanceof LedgerInputError) error = e.message;
     else if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
-      error = operation === 'reverse' ? 'This journal already has a reversal.' : 'That account code already exists.';
+      error = 'That account code or journal reference already exists.';
     } else throw e;
   }
   revalidatePath(path);
