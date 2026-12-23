@@ -1,9 +1,10 @@
 generator client {
   provider = "prisma-client-js"
 }
+
 datasource db {
   provider = "postgresql"
-  url = env("DATABASE_URL")
+  url      = env("DATABASE_URL")
 }
 
 enum Role {
@@ -15,6 +16,7 @@ enum Role {
   FIELD_WORKER
   CLIENT
 }
+
 enum RecordStatus {
   DRAFT
   PENDING
@@ -23,510 +25,595 @@ enum RecordStatus {
   ACTIVE
   CLOSED
 }
+
 enum TrialStatus {
   ACTIVE
   EXPIRED
   CONVERTED
 }
+
 model Tenant {
-  v4Periods AccountingPeriod[]
-  v4Banks BankAccount[]
-  v4InvoiceLines InvoiceLine[]
-  v4InvoicePayments InvoicePayment[]
-  v4VendorBills VendorBill[]
-  v4ProjectCosts ProjectCost[]
+  v4Periods          AccountingPeriod[]
+  v4Banks            BankAccount[]
+  v4InvoiceLines     InvoiceLine[]
+  v4InvoicePayments  InvoicePayment[]
+  v4VendorBills      VendorBill[]
+  v4ProjectCosts     ProjectCost[]
   v4ProgressBillings ProgressBilling[]
-  v4PayrollBatches PayrollBatch[]
+  v4PayrollBatches   PayrollBatch[]
   v4PurchaseRequests PurchaseRequest[]
-  v4StockMovements InventoryMovement[]
-  v4Approvals ApprovalRequest[]
-  id String @id @default(cuid())
-  name String
-  currency String @default("USD")
-  locale String @default("en")
-  timezone String @default("UTC")
-  createdAt DateTime @default(now())
-  users User[]
-  branches Branch[]
-  employees Employee[]
-  projects Project[]
-  clients Client[]
-  vendors Vendor[]
-  ledgerAccounts LedgerAccount[]
-  journals Journal[]
-  invoices Invoice[]
-  expenses Expense[]
-  leads Lead[]
-  quotes Quote[]
-  purchaseOrders PurchaseOrder[]
-  inventory InventoryItem[]
-  documents Document[]
-  auditLogs AuditLog[]
-  trial Trial?
-}
-model Trial {
-  id String @id @default(cuid())
-  tenantId String @unique
-  tenant Tenant @relation(fields:[tenantId],references:[id])
-  startedAt DateTime @default(now())
-  expiresAt DateTime
-  status TrialStatus @default(ACTIVE)
-}
-model User {
-  v4Approvals ApprovalRequest[]
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields:[tenantId],references:[id])
-  email String
-  passwordHash String
-  name String
-  role Role
-  active Boolean @default(true)
-  createdAt DateTime @default(now())
-  employee Employee?
-  @@unique([tenantId,email])
-  @@index([tenantId,role])
-}
-model Branch {
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields:[tenantId],references:[id])
-  name String
-  country String
-  currency String
-  @@index([tenantId])
-}
-model Employee {
-  v4PayrollLines PayrollBatchItem[]
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields:[tenantId],references:[id])
-  userId String? @unique
-  user User? @relation(fields:[userId],references:[id])
-  employeeNo String
-  name String
-  email String?
-  department String?
-  position String?
-  salary Decimal @db.Decimal(18,2)
-  hireDate DateTime?
-  status RecordStatus @default(ACTIVE)
-  leaves LeaveRequest[]
-  timesheets Timesheet[]
-  payrollRuns PayrollItem[]
-  @@unique([tenantId,employeeNo])
-  @@index([tenantId])
-}
-model LeaveRequest {
-  id String @id @default(cuid())
-  tenantId String
-  employeeId String
-  employee Employee @relation(fields:[employeeId],references:[id])
-  startDate DateTime
-  endDate DateTime
-  leaveType String
-  status RecordStatus @default(PENDING)
-  reason String?
-  @@index([tenantId,employeeId])
-}
-model Timesheet {
-  id String @id @default(cuid())
-  tenantId String
-  employeeId String
-  employee Employee @relation(fields:[employeeId],references:[id])
-  workDate DateTime
-  hours Decimal @db.Decimal(8,2)
-  overtime Decimal @default(0) @db.Decimal(8,2)
-  status RecordStatus @default(DRAFT)
-  latitude Float?
-  longitude Float?
-  @@index([tenantId,employeeId,workDate])
-}
-model PayrollItem {
-  id String @id @default(cuid())
-  tenantId String
-  employeeId String
-  employee Employee @relation(fields:[employeeId],references:[id])
-  period String
-  gross Decimal @db.Decimal(18,2)
-  deductions Decimal @db.Decimal(18,2)
-  net Decimal @db.Decimal(18,2)
-  currency String
-  status RecordStatus @default(DRAFT)
-  @@unique([tenantId,employeeId,period])
-}
-model Client {
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields:[tenantId],references:[id])
-  name String
-  email String?
-  country String?
-  invoices Invoice[]
-  projects Project[]
-  leads Lead[]
-  @@index([tenantId])
-}
-model Vendor {
-  v4Bills VendorBill[]
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields:[tenantId],references:[id])
-  name String
-  email String?
-  country String?
-  purchaseOrders PurchaseOrder[]
-  @@index([tenantId])
-}
-model Project {
-  v4Costs ProjectCost[]
-  v4Billings ProgressBilling[]
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields:[tenantId],references:[id])
-  code String
-  name String
-  clientId String?
-  client Client? @relation(fields:[clientId],references:[id])
-  budget Decimal @db.Decimal(18,2)
-  currency String
-  status RecordStatus @default(ACTIVE)
-  startDate DateTime?
-  endDate DateTime?
-  tasks ProjectTask[]
-  invoices Invoice[]
-  purchaseOrders PurchaseOrder[]
-  @@unique([tenantId,code])
-}
-model ProjectTask {
-  id String @id @default(cuid())
-  tenantId String
-  projectId String
-  project Project @relation(fields:[projectId],references:[id])
-  title String
-  assigneeId String?
-  dueDate DateTime?
-  status RecordStatus @default(PENDING)
-  @@index([tenantId,projectId])
-}
-model Lead {
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields:[tenantId],references:[id])
-  title String
-  clientId String?
-  client Client? @relation(fields:[clientId],references:[id])
-  stage String @default("NEW")
-  value Decimal @db.Decimal(18,2)
-  currency String
-  @@index([tenantId])
-}
-model Quote {
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields:[tenantId],references:[id])
-  number String
-  clientName String
-  status RecordStatus @default(DRAFT)
-  currency String
-  total Decimal @db.Decimal(18,2)
-  lines QuoteLine[]
-  @@unique([tenantId,number])
-}
-model QuoteLine {
-  id String @id @default(cuid())
-  quoteId String
-  quote Quote @relation(fields:[quoteId],references:[id])
-  description String
-  quantity Decimal @db.Decimal(12,2)
-  unitPrice Decimal @db.Decimal(18,2)
-}
-model Invoice {
-  v4Lines InvoiceLine[]
-  v4Payments InvoicePayment[]
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields:[tenantId],references:[id])
-  number String
-  clientId String
-  client Client @relation(fields:[clientId],references:[id])
-  projectId String?
-  project Project? @relation(fields:[projectId],references:[id])
-  currency String
-  amount Decimal @db.Decimal(18,2)
-  paid Decimal @default(0) @db.Decimal(18,2)
-  dueDate DateTime?
-  status RecordStatus @default(DRAFT)
-  @@unique([tenantId,number])
-}
-model Expense {
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields:[tenantId],references:[id])
-  description String
-  amount Decimal @db.Decimal(18,2)
-  currency String
-  status RecordStatus @default(PENDING)
-  @@index([tenantId])
-}
-model LedgerAccount {
-  v4BankAccounts BankAccount[]
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields:[tenantId],references:[id])
-  code String
-  name String
-  type String
-  lines JournalLine[]
-  @@unique([tenantId,code])
-}
-model Journal {
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields:[tenantId],references:[id])
-  reference String
-  description String
-  postedAt DateTime?
-  lines JournalLine[]
-  @@index([tenantId])
-}
-model JournalLine {
-  id String @id @default(cuid())
-  journalId String
-  journal Journal @relation(fields:[journalId],references:[id])
-  accountId String
-  account LedgerAccount @relation(fields:[accountId],references:[id])
-  debit Decimal @default(0) @db.Decimal(18,2)
-  credit Decimal @default(0) @db.Decimal(18,2)
-}
-model PurchaseOrder {
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields:[tenantId],references:[id])
-  number String
-  vendorId String
-  vendor Vendor @relation(fields:[vendorId],references:[id])
-  projectId String?
-  project Project? @relation(fields:[projectId],references:[id])
-  currency String
-  total Decimal @db.Decimal(18,2)
-  status RecordStatus @default(DRAFT)
-  @@unique([tenantId,number])
-}
-model InventoryItem {
-  v4Movements InventoryMovement[]
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields:[tenantId],references:[id])
-  sku String
-  name String
-  quantity Decimal @default(0) @db.Decimal(18,3)
-  reorderLevel Decimal @default(0) @db.Decimal(18,3)
-  @@unique([tenantId,sku])
-}
-model Document {
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields:[tenantId],references:[id])
-  filename String
-  objectKey String
-  mimeType String
-  version Int @default(1)
-  uploadedBy String
-  createdAt DateTime @default(now())
-  @@index([tenantId])
-}
-model AuditLog {
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields:[tenantId],references:[id])
-  actorId String
-  action String
-  entity String
-  entityId String?
-  metadata Json?
-  createdAt DateTime @default(now())
-  @@index([tenantId,createdAt])
+  v4StockMovements   InventoryMovement[]
+  v4Approvals        ApprovalRequest[]
+  id                 String              @id @default(cuid())
+  name               String
+  currency           String              @default("USD")
+  locale             String              @default("en")
+  timezone           String              @default("UTC")
+  createdAt          DateTime            @default(now())
+  users              User[]
+  branches           Branch[]
+  employees          Employee[]
+  projects           Project[]
+  clients            Client[]
+  vendors            Vendor[]
+  ledgerAccounts     LedgerAccount[]
+  journals           Journal[]
+  invoices           Invoice[]
+  expenses           Expense[]
+  leads              Lead[]
+  quotes             Quote[]
+  purchaseOrders     PurchaseOrder[]
+  inventory          InventoryItem[]
+  documents          Document[]
+  auditLogs          AuditLog[]
+  trial              Trial?
 }
 
+model Trial {
+  id        String      @id @default(cuid())
+  tenantId  String      @unique
+  tenant    Tenant      @relation(fields: [tenantId], references: [id])
+  startedAt DateTime    @default(now())
+  expiresAt DateTime
+  status    TrialStatus @default(ACTIVE)
+}
+
+model User {
+  v4Approvals  ApprovalRequest[]
+  id           String            @id @default(cuid())
+  tenantId     String
+  tenant       Tenant            @relation(fields: [tenantId], references: [id])
+  email        String
+  passwordHash String
+  name         String
+  role         Role
+  active       Boolean           @default(true)
+  createdAt    DateTime          @default(now())
+  employee     Employee?
+
+  @@unique([tenantId, email])
+  @@index([tenantId, role])
+}
+
+model Branch {
+  id       String @id @default(cuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+  name     String
+  country  String
+  currency String
+
+  @@index([tenantId])
+}
+
+model Employee {
+  v4PayrollLines PayrollBatchItem[]
+  id             String             @id @default(cuid())
+  tenantId       String
+  tenant         Tenant             @relation(fields: [tenantId], references: [id])
+  userId         String?            @unique
+  user           User?              @relation(fields: [userId], references: [id])
+  employeeNo     String
+  name           String
+  email          String?
+  department     String?
+  position       String?
+  salary         Decimal            @db.Decimal(18, 2)
+  hireDate       DateTime?
+  status         RecordStatus       @default(ACTIVE)
+  leaves         LeaveRequest[]
+  timesheets     Timesheet[]
+  payrollRuns    PayrollItem[]
+
+  @@unique([tenantId, employeeNo])
+  @@index([tenantId])
+}
+
+model LeaveRequest {
+  id         String       @id @default(cuid())
+  tenantId   String
+  employeeId String
+  employee   Employee     @relation(fields: [employeeId], references: [id])
+  startDate  DateTime
+  endDate    DateTime
+  leaveType  String
+  status     RecordStatus @default(PENDING)
+  reason     String?
+
+  @@index([tenantId, employeeId])
+}
+
+model Timesheet {
+  id         String       @id @default(cuid())
+  tenantId   String
+  employeeId String
+  employee   Employee     @relation(fields: [employeeId], references: [id])
+  workDate   DateTime
+  hours      Decimal      @db.Decimal(8, 2)
+  overtime   Decimal      @default(0) @db.Decimal(8, 2)
+  status     RecordStatus @default(DRAFT)
+  latitude   Float?
+  longitude  Float?
+
+  @@index([tenantId, employeeId, workDate])
+}
+
+model PayrollItem {
+  id         String       @id @default(cuid())
+  tenantId   String
+  employeeId String
+  employee   Employee     @relation(fields: [employeeId], references: [id])
+  period     String
+  gross      Decimal      @db.Decimal(18, 2)
+  deductions Decimal      @db.Decimal(18, 2)
+  net        Decimal      @db.Decimal(18, 2)
+  currency   String
+  status     RecordStatus @default(DRAFT)
+
+  @@unique([tenantId, employeeId, period])
+}
+
+model Client {
+  id       String    @id @default(cuid())
+  tenantId String
+  tenant   Tenant    @relation(fields: [tenantId], references: [id])
+  name     String
+  email    String?
+  country  String?
+  invoices Invoice[]
+  projects Project[]
+  leads    Lead[]
+
+  @@index([tenantId])
+}
+
+model Vendor {
+  v4Bills        VendorBill[]
+  id             String          @id @default(cuid())
+  tenantId       String
+  tenant         Tenant          @relation(fields: [tenantId], references: [id])
+  name           String
+  email          String?
+  country        String?
+  purchaseOrders PurchaseOrder[]
+
+  @@index([tenantId])
+}
+
+model Project {
+  v4Costs        ProjectCost[]
+  v4Billings     ProgressBilling[]
+  id             String            @id @default(cuid())
+  tenantId       String
+  tenant         Tenant            @relation(fields: [tenantId], references: [id])
+  code           String
+  name           String
+  clientId       String?
+  client         Client?           @relation(fields: [clientId], references: [id])
+  budget         Decimal           @db.Decimal(18, 2)
+  currency       String
+  status         RecordStatus      @default(ACTIVE)
+  startDate      DateTime?
+  endDate        DateTime?
+  tasks          ProjectTask[]
+  invoices       Invoice[]
+  purchaseOrders PurchaseOrder[]
+
+  @@unique([tenantId, code])
+}
+
+model ProjectTask {
+  id         String       @id @default(cuid())
+  tenantId   String
+  projectId  String
+  project    Project      @relation(fields: [projectId], references: [id])
+  title      String
+  assigneeId String?
+  dueDate    DateTime?
+  status     RecordStatus @default(PENDING)
+
+  @@index([tenantId, projectId])
+}
+
+model Lead {
+  id       String  @id @default(cuid())
+  tenantId String
+  tenant   Tenant  @relation(fields: [tenantId], references: [id])
+  title    String
+  clientId String?
+  client   Client? @relation(fields: [clientId], references: [id])
+  stage    String  @default("NEW")
+  value    Decimal @db.Decimal(18, 2)
+  currency String
+
+  @@index([tenantId])
+}
+
+model Quote {
+  id         String       @id @default(cuid())
+  tenantId   String
+  tenant     Tenant       @relation(fields: [tenantId], references: [id])
+  number     String
+  clientName String
+  status     RecordStatus @default(DRAFT)
+  currency   String
+  total      Decimal      @db.Decimal(18, 2)
+  lines      QuoteLine[]
+
+  @@unique([tenantId, number])
+}
+
+model QuoteLine {
+  id          String  @id @default(cuid())
+  quoteId     String
+  quote       Quote   @relation(fields: [quoteId], references: [id])
+  description String
+  quantity    Decimal @db.Decimal(12, 2)
+  unitPrice   Decimal @db.Decimal(18, 2)
+}
+
+model Invoice {
+  v4Lines    InvoiceLine[]
+  v4Payments InvoicePayment[]
+  id         String           @id @default(cuid())
+  tenantId   String
+  tenant     Tenant           @relation(fields: [tenantId], references: [id])
+  number     String
+  clientId   String
+  client     Client           @relation(fields: [clientId], references: [id])
+  projectId  String?
+  project    Project?         @relation(fields: [projectId], references: [id])
+  currency   String
+  amount     Decimal          @db.Decimal(18, 2)
+  paid       Decimal          @default(0) @db.Decimal(18, 2)
+  dueDate    DateTime?
+  status     RecordStatus     @default(DRAFT)
+
+  @@unique([tenantId, number])
+}
+
+model Expense {
+  id          String       @id @default(cuid())
+  tenantId    String
+  tenant      Tenant       @relation(fields: [tenantId], references: [id])
+  description String
+  amount      Decimal      @db.Decimal(18, 2)
+  currency    String
+  status      RecordStatus @default(PENDING)
+
+  @@index([tenantId])
+}
+
+model LedgerAccount {
+  v4BankAccounts BankAccount[]
+  id             String        @id @default(cuid())
+  tenantId       String
+  tenant         Tenant        @relation(fields: [tenantId], references: [id])
+  code           String
+  name           String
+  type           String
+  lines          JournalLine[]
+
+  @@unique([tenantId, code])
+}
+
+model Journal {
+  id          String        @id @default(cuid())
+  tenantId    String
+  tenant      Tenant        @relation(fields: [tenantId], references: [id])
+  reference   String
+  description String
+  postedAt    DateTime?
+  lines       JournalLine[]
+
+  @@index([tenantId])
+}
+
+model JournalLine {
+  id        String        @id @default(cuid())
+  journalId String
+  journal   Journal       @relation(fields: [journalId], references: [id])
+  accountId String
+  account   LedgerAccount @relation(fields: [accountId], references: [id])
+  debit     Decimal       @default(0) @db.Decimal(18, 2)
+  credit    Decimal       @default(0) @db.Decimal(18, 2)
+}
+
+model PurchaseOrder {
+  id        String       @id @default(cuid())
+  tenantId  String
+  tenant    Tenant       @relation(fields: [tenantId], references: [id])
+  number    String
+  vendorId  String
+  vendor    Vendor       @relation(fields: [vendorId], references: [id])
+  projectId String?
+  project   Project?     @relation(fields: [projectId], references: [id])
+  currency  String
+  total     Decimal      @db.Decimal(18, 2)
+  status    RecordStatus @default(DRAFT)
+
+  @@unique([tenantId, number])
+}
+
+model InventoryItem {
+  v4Movements  InventoryMovement[]
+  id           String              @id @default(cuid())
+  tenantId     String
+  tenant       Tenant              @relation(fields: [tenantId], references: [id])
+  sku          String
+  name         String
+  quantity     Decimal             @default(0) @db.Decimal(18, 3)
+  reorderLevel Decimal             @default(0) @db.Decimal(18, 3)
+
+  @@unique([tenantId, sku])
+}
+
+model Document {
+  id         String   @id @default(cuid())
+  tenantId   String
+  tenant     Tenant   @relation(fields: [tenantId], references: [id])
+  filename   String
+  objectKey  String
+  mimeType   String
+  version    Int      @default(1)
+  uploadedBy String
+  createdAt  DateTime @default(now())
+
+  @@index([tenantId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  actorId   String
+  action    String
+  entity    String
+  entityId  String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([tenantId, createdAt])
+}
 
 // ContractorOS Enterprise v4 additive domain models
 model AccountingPeriod {
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields: [tenantId], references: [id])
-  code String
-  startsAt DateTime
-  endsAt DateTime
-  closedAt DateTime?
-  createdAt DateTime @default(now())
+  id        String    @id @default(cuid())
+  tenantId  String
+  tenant    Tenant    @relation(fields: [tenantId], references: [id])
+  code      String
+  startsAt  DateTime
+  endsAt    DateTime
+  closedAt  DateTime?
+  createdAt DateTime  @default(now())
+
   @@unique([tenantId, code])
   @@index([tenantId, startsAt, endsAt])
 }
+
 model BankAccount {
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields: [tenantId], references: [id])
-  name String
-  currency String
+  id              String            @id @default(cuid())
+  tenantId        String
+  tenant          Tenant            @relation(fields: [tenantId], references: [id])
+  name            String
+  currency        String
   ledgerAccountId String
-  ledgerAccount LedgerAccount @relation(fields: [ledgerAccountId], references: [id])
-  transactions BankTransaction[]
+  ledgerAccount   LedgerAccount     @relation(fields: [ledgerAccountId], references: [id])
+  transactions    BankTransaction[]
+
   @@unique([tenantId, name])
 }
+
 model BankTransaction {
-  id String @id @default(cuid())
-  bankAccountId String
-  bankAccount BankAccount @relation(fields: [bankAccountId], references: [id])
+  id                String      @id @default(cuid())
+  bankAccountId     String
+  bankAccount       BankAccount @relation(fields: [bankAccountId], references: [id])
   externalReference String
-  valueDate DateTime
-  amount Decimal @db.Decimal(18,2)
-  description String?
-  reconciledAt DateTime?
+  valueDate         DateTime
+  amount            Decimal     @db.Decimal(18, 2)
+  description       String?
+  reconciledAt      DateTime?
+
   @@unique([bankAccountId, externalReference])
 }
+
 model InvoiceLine {
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields: [tenantId], references: [id])
-  invoiceId String
-  invoice Invoice @relation(fields: [invoiceId], references: [id])
+  id          String  @id @default(cuid())
+  tenantId    String
+  tenant      Tenant  @relation(fields: [tenantId], references: [id])
+  invoiceId   String
+  invoice     Invoice @relation(fields: [invoiceId], references: [id])
   description String
-  quantity Decimal @db.Decimal(12,3)
-  unitPrice Decimal @db.Decimal(18,2)
-  taxCode String?
+  quantity    Decimal @db.Decimal(12, 3)
+  unitPrice   Decimal @db.Decimal(18, 2)
+  taxCode     String?
+
   @@index([tenantId, invoiceId])
 }
+
 model InvoicePayment {
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields: [tenantId], references: [id])
-  invoiceId String
-  invoice Invoice @relation(fields: [invoiceId], references: [id])
-  reference String
-  amount Decimal @db.Decimal(18,2)
-  currency String
+  id         String   @id @default(cuid())
+  tenantId   String
+  tenant     Tenant   @relation(fields: [tenantId], references: [id])
+  invoiceId  String
+  invoice    Invoice  @relation(fields: [invoiceId], references: [id])
+  reference  String
+  amount     Decimal  @db.Decimal(18, 2)
+  currency   String
   receivedAt DateTime
-  journalId String?
+  journalId  String?
+
   @@unique([tenantId, reference])
   @@index([tenantId, invoiceId])
 }
+
 model VendorBill {
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields: [tenantId], references: [id])
-  vendorId String
-  vendor Vendor @relation(fields: [vendorId], references: [id])
+  id        String              @id @default(cuid())
+  tenantId  String
+  tenant    Tenant              @relation(fields: [tenantId], references: [id])
+  vendorId  String
+  vendor    Vendor              @relation(fields: [vendorId], references: [id])
   reference String
-  currency String
-  amount Decimal @db.Decimal(18,2)
-  paid Decimal @default(0) @db.Decimal(18,2)
-  dueAt DateTime?
-  status RecordStatus @default(DRAFT)
-  payments VendorBillPayment[]
+  currency  String
+  amount    Decimal             @db.Decimal(18, 2)
+  paid      Decimal             @default(0) @db.Decimal(18, 2)
+  dueAt     DateTime?
+  status    RecordStatus        @default(DRAFT)
+  payments  VendorBillPayment[]
+
   @@unique([tenantId, reference])
 }
+
 model VendorBillPayment {
-  id String @id @default(cuid())
-  billId String
-  bill VendorBill @relation(fields: [billId], references: [id])
+  id        String     @id @default(cuid())
+  billId    String
+  bill      VendorBill @relation(fields: [billId], references: [id])
   reference String
-  amount Decimal @db.Decimal(18,2)
-  paidAt DateTime
+  amount    Decimal    @db.Decimal(18, 2)
+  paidAt    DateTime
+
   @@unique([billId, reference])
 }
+
 model ProjectCost {
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields: [tenantId], references: [id])
-  projectId String
-  project Project @relation(fields: [projectId], references: [id])
-  reference String
-  category String
+  id          String   @id @default(cuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id])
+  reference   String
+  category    String
   description String
-  amount Decimal @db.Decimal(18,2)
-  currency String
-  incurredAt DateTime
+  amount      Decimal  @db.Decimal(18, 2)
+  currency    String
+  incurredAt  DateTime
+
   @@unique([tenantId, reference])
   @@index([tenantId, projectId])
 }
+
 model ProgressBilling {
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields: [tenantId], references: [id])
+  id        String       @id @default(cuid())
+  tenantId  String
+  tenant    Tenant       @relation(fields: [tenantId], references: [id])
   projectId String
-  project Project @relation(fields: [projectId], references: [id])
+  project   Project      @relation(fields: [projectId], references: [id])
   reference String
   milestone String
-  amount Decimal @db.Decimal(18,2)
-  currency String
-  retention Decimal @default(0) @db.Decimal(18,2)
-  status RecordStatus @default(DRAFT)
+  amount    Decimal      @db.Decimal(18, 2)
+  currency  String
+  retention Decimal      @default(0) @db.Decimal(18, 2)
+  status    RecordStatus @default(DRAFT)
+
   @@unique([tenantId, reference])
 }
+
 model PayrollBatch {
-  id String @id @default(cuid())
+  id       String             @id @default(cuid())
   tenantId String
-  tenant Tenant @relation(fields: [tenantId], references: [id])
-  period String
+  tenant   Tenant             @relation(fields: [tenantId], references: [id])
+  period   String
   currency String
-  status RecordStatus @default(DRAFT)
-  items PayrollBatchItem[]
+  status   RecordStatus       @default(DRAFT)
+  items    PayrollBatchItem[]
+
   @@unique([tenantId, period])
 }
+
 model PayrollBatchItem {
-  id String @id @default(cuid())
-  batchId String
-  batch PayrollBatch @relation(fields: [batchId], references: [id])
+  id         String       @id @default(cuid())
+  batchId    String
+  batch      PayrollBatch @relation(fields: [batchId], references: [id])
   employeeId String
-  employee Employee @relation(fields: [employeeId], references: [id])
-  gross Decimal @db.Decimal(18,2)
-  deductions Decimal @db.Decimal(18,2)
-  net Decimal @db.Decimal(18,2)
+  employee   Employee     @relation(fields: [employeeId], references: [id])
+  gross      Decimal      @db.Decimal(18, 2)
+  deductions Decimal      @db.Decimal(18, 2)
+  net        Decimal      @db.Decimal(18, 2)
+
   @@unique([batchId, employeeId])
 }
+
 model PurchaseRequest {
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields: [tenantId], references: [id])
-  reference String
+  id          String                @id @default(cuid())
+  tenantId    String
+  tenant      Tenant                @relation(fields: [tenantId], references: [id])
+  reference   String
   description String
-  status RecordStatus @default(DRAFT)
-  lines PurchaseRequestLine[]
+  status      RecordStatus          @default(DRAFT)
+  lines       PurchaseRequestLine[]
+
   @@unique([tenantId, reference])
 }
+
 model PurchaseRequestLine {
-  id String @id @default(cuid())
-  requestId String
-  request PurchaseRequest @relation(fields: [requestId], references: [id])
+  id          String          @id @default(cuid())
+  requestId   String
+  request     PurchaseRequest @relation(fields: [requestId], references: [id])
   description String
-  quantity Decimal @db.Decimal(12,3)
-  unitCost Decimal @db.Decimal(18,2)
+  quantity    Decimal         @db.Decimal(12, 3)
+  unitCost    Decimal         @db.Decimal(18, 2)
 }
+
 model InventoryMovement {
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields: [tenantId], references: [id])
-  itemId String
-  item InventoryItem @relation(fields: [itemId], references: [id])
-  reference String
+  id           String        @id @default(cuid())
+  tenantId     String
+  tenant       Tenant        @relation(fields: [tenantId], references: [id])
+  itemId       String
+  item         InventoryItem @relation(fields: [itemId], references: [id])
+  reference    String
   movementType String
-  quantity Decimal @db.Decimal(18,3)
-  createdAt DateTime @default(now())
+  quantity     Decimal       @db.Decimal(18, 3)
+  createdAt    DateTime      @default(now())
+
   @@unique([tenantId, reference])
   @@index([tenantId, itemId])
 }
+
 model ApprovalRequest {
-  id String @id @default(cuid())
-  tenantId String
-  tenant Tenant @relation(fields: [tenantId], references: [id])
-  actorId String
-  actor User @relation(fields: [actorId], references: [id])
+  id         String       @id @default(cuid())
+  tenantId   String
+  tenant     Tenant       @relation(fields: [tenantId], references: [id])
+  actorId    String
+  actor      User         @relation(fields: [actorId], references: [id])
   entityType String
-  entityId String
-  status RecordStatus @default(PENDING)
-  note String?
-  createdAt DateTime @default(now())
-  decidedAt DateTime?
+  entityId   String
+  status     RecordStatus @default(PENDING)
+  note       String?
+  createdAt  DateTime     @default(now())
+  decidedAt  DateTime?
+
   @@index([tenantId, entityType, entityId])
+}
+
+model AccountingPosting {
+  id           String   @id @default(cuid())
+  tenantId     String
+  sourceType   String
+  sourceId     String
+  postingEvent String
+  journalId    String   @unique
+  createdAt    DateTime @default(now())
+
+  @@unique([tenantId, sourceType, sourceId, postingEvent])
+  @@index([tenantId, createdAt])
 }
