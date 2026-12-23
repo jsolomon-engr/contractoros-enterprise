@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
   const trialDays = Number(input.trialDays ?? 30);
   if (!/^[a-z][a-z0-9-]{2,49}$/.test(id) || !name || name.length > 150 ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !adminName || adminName.length > 150 ||
-      password.length < 16 || !/^[A-Z]{3}$/.test(currency) ||
+      password.length < 8 || !/^[A-Z]{3}$/.test(currency) ||
       !Number.isInteger(trialDays) || trialDays < 1 || trialDays > 90)
     return error("Invalid company ID, administrator, currency, password or trial period", 400);
   const existing = await prisma.tenant.findUnique({ where: { id } });
