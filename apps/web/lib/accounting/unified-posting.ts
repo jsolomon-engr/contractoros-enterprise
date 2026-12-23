@@ -21,7 +21,11 @@ export async function postAccountingEvent(v:PostingInput){
   if(v.source==='BILL'){
    if(!['EXPENSE','ASSET'].includes(debit.type)||credit.type!=='LIABILITY')fail('Bill account types invalid');
    if(debit.type==='ASSET' && ['1000','1010','1020'].includes(debit.code))fail('Cash cannot be a bill recognition debit');
-  }else if(debit.type!=='LIABILITY'||credit.type!=='ASSET'||!['1000','1010','1020'].includes(credit.code))fail('Payment must debit payable and credit a supported cash account');
+  }else {
+   if(debit.type!=='LIABILITY'||credit.type!=='ASSET')fail('Payment must debit liability and credit asset');
+   const mapped=await tx.bankAccount.findFirst({where:{tenantId:v.tenantId,ledgerAccountId:credit.id,currency:'PHP'},select:{id:true}});
+   if(!mapped)fail('Payment source must be mapped to a PHP bank/cash account belonging to this tenant');
+  }
   let amount:Prisma.Decimal,description:string,billId:string;
   if(v.source==='BILL'){
    const bill=await tx.vendorBill.findFirst({where:{id:v.sourceId,tenantId:v.tenantId,status:'APPROVED',currency:'PHP'}});
