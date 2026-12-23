@@ -1,0 +1,10 @@
+import Link from 'next/link';
+import {redirect} from 'next/navigation';
+import {requireActor} from '@/lib/guard';
+import {canUseLedger} from '@/lib/ledger-access';
+export const dynamic='force-dynamic';
+export default async function EnterpriseV4({params}:{params:{locale:string}}){
+ let actor;try{actor=await requireActor()}catch{redirect('/login')}
+ if(!canUseLedger(actor.role))return <section className="panel">Access denied</section>;
+ return <div className="space-y-6"><header><Link href={`/${params.locale}/dashboard`} className="text-brand-600">← Dashboard</Link><h1 className="text-3xl font-bold mt-3">Enterprise v4 Operations</h1><p className="text-slate-500">Finance and operations API foundation. Actions require authenticated, authorized requests.</p></header><section className="panel space-y-2"><h2 className="text-xl font-semibold">Available workflows</h2><ul className="list-disc pl-6"><li>Invoice payment recording (approved invoices only)</li><li>Vendor bills and approved bill payments</li><li>Project costs</li><li>Inventory receipts and issues</li><li>Purchase requests and approval decisions</li><li>Accounting period registration</li></ul><p className="text-amber-700">These workflows do not post accounting journals or calculate Philippine statutory payroll. They must not be treated as a production accounting close.</p><a className="text-brand-600 underline" href="/api/finance/v4">View AR/AP and project-cost data (JSON)</a></section></div>;
+}
