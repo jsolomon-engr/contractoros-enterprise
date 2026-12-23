@@ -40,7 +40,7 @@ export default async function LedgerPage({params, searchParams}: {
   const balances = new Map(totals.map(row => [row.accountId, row._sum]));
   const action = ledgerAction.bind(null, params.locale);
   return <div className="space-y-6">
-    <header><Link href={home} className="text-sm text-brand-600">Back to dashboard</Link>
+    <p className="mb-4"><Link className="text-brand-600 font-semibold" href={`/${params.locale}/finance-reports`}>View Financial Reports →</Link></p><header><Link href={home} className="text-sm text-brand-600">Back to dashboard</Link>
       <p className="mt-4 text-xs font-bold uppercase tracking-widest text-brand-600">Finance</p>
       <h1 className="mt-2 text-3xl font-bold">General Ledger</h1>
       <p className="mt-2 text-sm text-slate-500">Company base currency: {tenant.currency}. Demo use only. Invoices and expenses are not posted automatically.</p>
