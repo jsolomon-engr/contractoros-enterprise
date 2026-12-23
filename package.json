@@ -15,6 +15,9 @@
     "next": "16.5.3"
   },
   "devDependencies": {
-    "next": "16.5.3"
+    "autoprefixer": "^10.7.1",
+    "next": "16.5.3",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.5"
   }
 }
