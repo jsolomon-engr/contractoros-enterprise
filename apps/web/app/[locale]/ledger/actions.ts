@@ -77,6 +77,8 @@ export async function ledgerAction(locale: string, form: FormData) {
           lines.push({accountId, debit: amount(cents(debit)), credit: amount(cents(credit))});
         }
         await checkLines(tx, tenantId, lines);
+        const duplicate = await tx.journal.findFirst({where: {tenantId, reference}, select: {id: true}});
+        if (duplicate) invalid('Journal reference already exists. Use a unique reference.');
         const journal = await tx.journal.create({data: {tenantId, reference, description}});
         await tx.journalLine.createMany({data: lines.map(line => ({...line, journalId: journal.id}))});
         await audit('CREATE', 'Journal', journal.id);
