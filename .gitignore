@@ -7,3 +7,12 @@ coverage/
 test-results/
 playwright-report/
 .DS_Store
+
+# Local configuration and generated files
+.env*
+!.env.example
+*.sidebar-backup
+*.backup
+*.pre-origin-fix
+*.tsbuildinfo
+contractoros_source_review.zip
