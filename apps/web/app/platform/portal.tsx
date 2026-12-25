@@ -63,6 +63,77 @@ export default function Portal({initiallyAuthorized}:{initiallyAuthorized:boolea
 .owner strong{overflow-wrap:anywhere}
 @media(max-width:1050px){.owner .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.owner{padding:16px}.owner header{padding:24px;align-items:flex-start;flex-direction:column}.owner .grid{grid-template-columns:1fr}.owner section{padding:22px}}
+
+/* ContractorOS v5.29 Platform Owner mobile improvements */
+@media(max-width:767px){
+  .owner{
+    width:100%;
+    max-width:100%;
+    padding:12px;
+    overflow-x:clip;
+  }
+
+  .owner header{
+    padding:20px 16px;
+    border-radius:16px;
+  }
+
+  .owner header h1{
+    font-size:clamp(22px,6vw,30px);
+    line-height:1.2;
+    overflow-wrap:anywhere;
+  }
+
+  .owner .grid{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:14px;
+  }
+
+  .owner section{
+    min-width:0;
+    padding:18px 14px;
+    border-radius:16px;
+  }
+
+  .owner input,
+  .owner select,
+  .owner textarea{
+    display:block;
+    width:100%;
+    min-width:0;
+    min-height:46px;
+    font-size:16px;
+  }
+
+  .owner button{
+    min-height:46px;
+    max-width:100%;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    text-align:center;
+  }
+
+  .owner form{
+    min-width:0;
+  }
+
+  .owner .lifecycle{
+    min-width:0;
+    max-width:100%;
+  }
+
+  .owner .lifecycle button{
+    margin:5px 5px 5px 0;
+  }
+
+  .owner li,
+  .owner small,
+  .owner p{
+    overflow-wrap:anywhere;
+  }
+}
+
 @media(prefers-color-scheme:dark){.owner{color:#e8f0ff}.owner section{background:#19253a;color:#e8f0ff;border-color:#34445e}.owner label{color:#d6e2f6}.owner input,.owner select{background:#101c30;color:#fff;border-color:#566983}.owner small{color:#c0cfe4}.owner li{border-color:#34445e}.owner .notice{background:#19385e;color:#e9f2ff}}`}</style><header><div><h1>ContractorOS | Platform Owner</h1><p>Company onboarding and management</p></div>{auth&&<button className="secondary" onClick={async()=>{await fetch('/api/platform/session',{method:'DELETE'});setAuth(false);}}>Sign out</button>}</header>{error&&<p className="notice" role="status">{error}</p>}{!auth?<section><h2>Owner sign in</h2><form onSubmit={login}><label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label><button disabled={busy}>Sign in</button></form></section>:<div className="grid"><section><h2>Create company</h2><form onSubmit={create}><label>Account type<select value={form.accountType} onChange={e=>setForm(v=>({...v,accountType:e.target.value}))}><option value="TRIAL">30-day trial</option><option value="BASIC">BASIC (pending approval)</option><option value="PRO">PRO (pending approval)</option><option value="ENTERPRISE">ENTERPRISE (pending approval)</option></select></label>{field('companyId','Company ID')}{field('companyName','Company name')}{field('adminEmail','Administrator email','email')}{field('adminName','Administrator name')}{field('adminPassword','Initial password (16+ characters)','password')}{field('currency','Currency')}<button disabled={busy}>Create company</button></form></section><section><h2>Company directory</h2><button className="secondary" onClick={load}>Refresh</button><ul>{companies.map(c=><li key={c.id}><button className="secondary" onClick={()=>choose(c)}>{c.name}</button><br/><small>{c.id} · {c.currency} · <SubscriptionPlanBadge plan={c.subscriptionPlan} compact /> · {c.trial?.status||'No trial'} · {c.subscriptionApproved?'APPROVED':c.subscriptionPlan==='TRIAL'?'TRIAL':'PENDING'}</small></li>)}</ul></section><section><h2>Edit company</h2>{!selected?<p>Select a company from the directory.</p>:<form onSubmit={save}><p><strong>{selected}</strong></p>{(['name','websiteTitle','logoUrl','primaryColor'] as const).map(k=><label key={k}>{k}<input value={edit[k]} onChange={e=>setEdit(v=>({...v,[k]:e.target.value}))}/></label>)}<label>Status<select value={edit.accountStatus} onChange={e=>setEdit(v=>({...v,accountStatus:e.target.value}))}><option>ACTIVE</option><option>SUSPENDED</option></select></label><p><strong>Plan:</strong> {companies.find(c=>c.id===selected)?.subscriptionPlan||"TRIAL"} · <strong>Trial:</strong> {companies.find(c=>c.id===selected)?.trial?.status||"None"} · <strong>Expires:</strong> {companies.find(c=>c.id===selected)?.trial?.expiresAt?.slice(0,10)||"N/A"}</p>{selectedCompany?.trial && !canManageTrial && <p role="status" className="notice">Trial extension and initial conversion are unavailable for this company.</p>}
 {selectedCompany && !selectedCompany.trial && ['BASIC','PRO','ENTERPRISE'].includes(selectedCompany.subscriptionPlan||'') && <p role="status" className="notice">Direct {selectedCompany.subscriptionPlan} subscription: <strong>{selectedCompany.subscriptionApproved?'APPROVED':'PENDING APPROVAL'}</strong>. Trial controls do not apply. {selectedCompany.subscriptionApproved?'Paid term status is shown below.':'Administrator login is blocked until approval.'}</p>}<label>Extend trial (days)<input type="number" min="1" max="90" value={extensionDays} onChange={e=>setExtensionDays(e.target.value)}/></label><button type="button" disabled={busy||!canManageTrial} onClick={()=>subscriptionAction("extend")}>Extend trial</button><label>Convert to plan<select value={convertPlan} onChange={e=>setConvertPlan(e.target.value)}>{["BASIC","PRO","ENTERPRISE"].map(p=><option key={p}>{p}</option>)}</select></label><button type="button" disabled={busy||!canManageTrial} onClick={()=>subscriptionAction("approve")}>Approve conversion (manual, not payment)</button>{canApproveDirect&&<button type="button" disabled={busy} onClick={()=>subscriptionAction('approveDirect')}>Approve direct {selectedCompany?.subscriptionPlan} subscription (manual)</button>}<button disabled={busy}>Save changes</button></form>}{selected&&<LifecyclePanel key={selected} companyId={selected} refreshKey={0}/>}</section></div>}</main>;
 }

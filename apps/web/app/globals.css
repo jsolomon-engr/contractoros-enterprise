@@ -1,2 +1,578 @@
 @tailwind base;@tailwind components;@tailwind utilities;
 :root{color-scheme:light}body{background:#f4f7fb;color:#182842}input,select{background:white;border:1px solid #dbe3ef;border-radius:10px;padding:11px;width:100%}button{cursor:pointer}.panel{background:white;border:1px solid #e4ebf5;border-radius:18px;box-shadow:0 8px 30px #203d6708;padding:24px}.btn{background:#225ed5;color:white;border-radius:10px;padding:10px 16px;font-weight:600}.nav{color:#b9cbe5;padding:10px 14px;display:block;border-radius:9px}.nav:hover{background:#263b59;color:white}
+
+
+/* ContractorOS v5.29 responsive foundation */
+
+html {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  min-width: 0;
+  max-width: 100%;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+img, video, canvas, svg {
+  max-width: 100%;
+}
+
+main, section, article {
+  min-width: 0;
+}
+
+input, select, textarea, button {
+  font: inherit;
+  max-width: 100%;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+@media (max-width: 767px) {
+  main {
+    min-width: 0;
+  }
+
+  .panel {
+    min-width: 0;
+    padding: 16px;
+  }
+
+  .overflow-x-auto {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  input, select, textarea {
+    min-height: 44px;
+  }
+
+  button {
+    min-height: 44px;
+  }
+
+  h1 {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ContractorOS v5.29 mobile navigation */
+
+.cos-mobile-menu-button {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .cos-mobile-menu-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    margin: 12px 16px;
+    background: #17263d;
+    color: white;
+    border-radius: 12px;
+    font-size: 23px;
+    position: relative;
+    z-index: 30;
+  }
+
+  .cos-mobile-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 20, 35, .65);
+    z-index: 80;
+  }
+
+  .cos-mobile-drawer {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(320px, 88vw);
+    background: #17263d;
+    color: white;
+    z-index: 90;
+    transform: translateX(-110%);
+    transition: transform .25s ease;
+    overflow-y: auto;
+    padding: 20px;
+  }
+
+  .cos-mobile-drawer.is-open {
+    transform: translateX(0);
+  }
+
+  .cos-mobile-drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #354760;
+  }
+
+  .cos-mobile-drawer-header small {
+    display: block;
+    color: #b9cbe5;
+    margin-top: 5px;
+  }
+
+  .cos-mobile-drawer-header button {
+    color: white;
+    font-size: 22px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .cos-mobile-drawer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 18px;
+  }
+
+  .cos-mobile-drawer-links a {
+    display: block;
+    padding: 13px 14px;
+    border-radius: 10px;
+    color: #e5efff;
+    text-decoration: none;
+    min-height: 44px;
+  }
+
+  .cos-mobile-drawer-links a:hover,
+  .cos-mobile-drawer-links a:focus-visible {
+    background: #29466d;
+    color: white;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cos-mobile-drawer {
+    transition: none;
+  }
+}
+
+
+/* ContractorOS v5.29 professional workbench */
+
+.cos-workbench {
+  width: 100%;
+  min-width: 0;
+  color: #17263d;
+}
+
+.cos-workbench-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.cos-eyebrow {
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+.cos-workbench-heading h1 {
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 800;
+  letter-spacing: -.035em;
+  margin: 8px 0;
+}
+
+.cos-workbench-heading p:last-child {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.cos-workbench-chip {
+  white-space: nowrap;
+  background: #eaf1ff;
+  color: #2454a6;
+  border: 1px solid #d7e5ff;
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cos-workbench-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.cos-workbench-panel {
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #e2eaf5;
+  border-radius: 20px;
+  padding: 26px;
+  box-shadow: 0 10px 35px rgba(27, 53, 91, .05);
+}
+
+.cos-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.cos-panel-kicker {
+  color: #2563eb;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+
+.cos-panel-heading h2 {
+  font-size: 20px;
+  font-weight: 800;
+  margin-top: 5px;
+}
+
+.cos-panel-heading p {
+  color: #718096;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+.cos-record-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.cos-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cos-field > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cos-field small {
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.cos-field input {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid #dce5f2;
+  border-radius: 11px;
+  padding: 12px 14px;
+  font-size: 14px;
+  background: #fbfdff;
+}
+
+.cos-field input:focus {
+  outline: 3px solid rgba(37, 99, 235, .12);
+  border-color: #2563eb;
+}
+
+.cos-primary-action {
+  min-height: 48px;
+  width: 100%;
+  border: 0;
+  border-radius: 11px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  margin-top: 8px;
+}
+
+.cos-primary-action:hover {
+  background: #1d4ed8;
+}
+
+.cos-primary-action:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.cos-record-count {
+  background: #f1f5f9;
+  color: #475569;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cos-desktop-records {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.cos-desktop-records table {
+  width: 100%;
+  font-size: 13px;
+  text-align: left;
+}
+
+.cos-desktop-records th {
+  padding: 13px 14px;
+  background: #f8fafc;
+  color: #64748b;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.cos-desktop-records td {
+  padding: 15px 14px;
+  border-bottom: 1px solid #edf2f7;
+  color: #334155;
+}
+
+.cos-empty-state {
+  padding: 56px 20px;
+  text-align: center;
+  color: #64748b;
+  border: 1px dashed #dbe4ef;
+  border-radius: 14px;
+  background: #fbfdff;
+}
+
+.cos-empty-state strong {
+  display: block;
+  color: #17263d;
+  margin-bottom: 8px;
+}
+
+.cos-mobile-records {
+  display: none;
+}
+
+.cos-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.cos-pagination button {
+  min-height: 42px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: #eef4ff;
+  color: #2454a6;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cos-pagination button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.cos-pagination span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.cos-workbench-error {
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  background: #fff1f2;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+@media(max-width:1100px) {
+  .cos-workbench-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media(max-width:767px) {
+  .cos-workbench-heading {
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .cos-workbench-chip {
+    align-self: flex-start;
+  }
+
+  .cos-workbench-panel {
+    padding: 20px 16px;
+    border-radius: 16px;
+  }
+
+  .cos-workbench-grid {
+    gap: 16px;
+  }
+
+  .cos-desktop-records {
+    display: none;
+  }
+
+  .cos-mobile-records {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .cos-record-card {
+    border: 1px solid #e2eaf5;
+    border-radius: 14px;
+    padding: 16px;
+    background: #fbfdff;
+  }
+
+  .cos-record-card-title {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+
+  .cos-record-card-title strong {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+
+  .cos-record-card-title span {
+    font-size: 11px;
+    color: #94a3b8;
+  }
+
+  .cos-record-card dl {
+    display: grid;
+    gap: 10px;
+  }
+
+  .cos-record-card dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    border-top: 1px solid #edf2f7;
+    padding-top: 10px;
+  }
+
+  .cos-record-card dt {
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  .cos-record-card dd {
+    font-size: 12px;
+    font-weight: 700;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .cos-pagination {
+    gap: 8px;
+  }
+
+  .cos-pagination button {
+    padding: 9px 11px;
+  }
+}
+
+
+/* ContractorOS v5.29 compact mobile header */
+
+.cos-mobile-topbar {
+  display: none;
+}
+
+@media(max-width:767px) {
+  .cos-mobile-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .cos-mobile-menu-button {
+    margin: 0;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .cos-mobile-topbar-brand {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #17263d;
+  }
+
+  .cos-mobile-topbar-brand > *:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cos-mobile-topbar-brand .cos-plan-badge {
+    flex-shrink: 0;
+  }
+
+  .cos-mobile-topbar + header {
+    display: none;
+  }
+}
+
+
+/* ContractorOS v5.29 desktop navigation isolation */
+
+@media (min-width: 768px) {
+  .cos-mobile-topbar,
+  .cos-mobile-menu-button,
+  .cos-mobile-drawer,
+  .cos-mobile-backdrop,
+  .cos-mobile-topbar-brand {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .cos-mobile-topbar {
+    display: flex;
+  }
+
+  .cos-mobile-drawer {
+    display: block;
+  }
+}
