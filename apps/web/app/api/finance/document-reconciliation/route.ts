@@ -1,3 +1,4 @@
+import {requireSubscriptionModule} from '@/lib/subscription-module-access';
 import {requireActor} from '@/lib/guard';
 import {canUseLedger} from '@/lib/ledger-access';
 import {documentLedgerReconciliation} from '@/lib/document-ledger-reconciliation';
@@ -31,6 +32,7 @@ export async function GET() {
     );
   }
 
+  try{await requireSubscriptionModule(actor.tenantId,'document-reconciliation')}catch{return Response.json({error:'PLAN_UPGRADE_REQUIRED'},{status:403})}
   const report = await documentLedgerReconciliation(
     actor.tenantId
   );

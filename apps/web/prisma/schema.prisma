@@ -33,6 +33,11 @@ enum TrialStatus {
 }
 
 model Tenant {
+  websiteTitle String?
+  logoUrl String?
+  primaryColor String @default("#2563EB")
+  accountStatus String @default("ACTIVE")
+  subscriptionPlan String @default("TRIAL")
   v4Periods          AccountingPeriod[]
   v4Banks            BankAccount[]
   v4InvoiceLines     InvoiceLine[]
@@ -67,6 +72,7 @@ model Tenant {
   documents          Document[]
   auditLogs          AuditLog[]
   trial              Trial?
+ subscriptionTerm SubscriptionTerm?
 }
 
 model Trial {
@@ -616,4 +622,19 @@ model AccountingPosting {
 
   @@unique([tenantId, sourceType, sourceId, postingEvent])
   @@index([tenantId, createdAt])
+}
+
+// v5.26 additive paid-term lifecycle. Existing manually approved tenants are grandfathered
+// until a term is explicitly created; this migration does not backfill paid terms.
+model SubscriptionTerm {
+ id String @id @default(cuid())
+ tenantId String @unique
+ tenant Tenant @relation(fields: [tenantId], references: [id])
+ plan String
+ startsAt DateTime
+ expiresAt DateTime
+ status String @default("ACTIVE")
+ cancelAtPeriodEnd Boolean @default(false)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
 }

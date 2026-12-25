@@ -1,8 +1,10 @@
+import {requireSubscriptionModule} from '@/lib/subscription-module-access';
 import {prisma} from '@/lib/db';
 import {requireActor,errorResponse} from '@/lib/guard';
 export const dynamic='force-dynamic';
 export async function GET(){try{
  const actor=await requireActor();
+ await requireSubscriptionModule(actor.tenantId,'finance-reconciliation');
  if(!['ADMIN','ACCOUNTANT'].includes(actor.role))return Response.json({error:'Forbidden'},{status:403});
  const tenantId=actor.tenantId;
  const [bills,postings,journals]=await Promise.all([

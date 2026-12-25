@@ -1,11 +1,16 @@
+import {requireSubscriptionModule} from '@/lib/subscription-module-access';
+import {redirectForAuthError} from "@/lib/auth-redirect";
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {requireActor} from '@/lib/guard';
 import {canUseLedger} from '@/lib/ledger-access';
 import {periodFinanceReport} from '@/lib/period-finance-report';
 export const dynamic='force-dynamic';
-export default async function PeriodReports({params,searchParams}:{params:{locale:string},searchParams:{period?:string}}){
- let actor;try{actor=await requireActor()}catch{redirect('/login')}
+export default async function PeriodReports({params:paramsPromise,searchParams:searchParamsPromise}:{params:Promise<{locale:string}>,searchParams:Promise<{period?:string}>}){
+ const params = await paramsPromise;
+ const searchParams = await searchParamsPromise;
+ let actor;try{actor=await requireActor()
+ await requireSubscriptionModule(actor.tenantId,'period-reports');}catch (error) { redirectForAuthError(error); }
  if(!canUseLedger(actor.role))return <p>Access denied</p>;
  const code=searchParams.period||undefined;
  let r;try{r=await periodFinanceReport(actor.tenantId,code)}catch{return <p>Invalid reporting period.</p>}

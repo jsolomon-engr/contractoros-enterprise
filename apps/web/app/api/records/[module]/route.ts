@@ -1,7 +1,7 @@
 import {NextRequest} from 'next/server';
 import {Prisma} from '@prisma/client';
 import {prisma} from '@/lib/db';
-import {requireActor,errorResponse} from '@/lib/guard';
+import {requireActor,errorResponse} from '@/lib/guard';import {requireSubscriptionModule} from '@/lib/subscription-module-access';
 import {definitions,isModule,recordSchema,Module} from '@/lib/records';
 export const dynamic='force-dynamic';
 
@@ -16,6 +16,7 @@ const numeric = (value:unknown) => new Prisma.Decimal(String(value));
 async function actorFor(module:Module){
   const actor=await requireActor();
   if (!(definitions[module].roles as readonly string[]).includes(actor.role)) return null;
+  await requireSubscriptionModule(actor.tenantId,module);
   return actor;
 }
 export async function GET(request:NextRequest,{params:paramsPromise}:{params:Promise<{module:string}>}){

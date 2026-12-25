@@ -1,12 +1,14 @@
+import {requireSubscriptionModule} from '@/lib/subscription-module-access';
 import {Prisma} from '@prisma/client';
-import {requireActor} from '@/lib/guard';
+import {requireActor,errorResponse} from '@/lib/guard';
 import {prisma} from '@/lib/db';
 import {canUseLedger} from '@/lib/ledger-access';
 export const dynamic='force-dynamic';
 export async function GET(){
   let actor;
-  try { actor=await requireActor(); } catch {return Response.json({error:'Unauthorized'},{status:401});}
+  try { actor=await requireActor(); } catch(error){return errorResponse(error)}
   if(!canUseLedger(actor.role))return Response.json({error:'Forbidden'},{status:403});
+  try{await requireSubscriptionModule(actor.tenantId,'financial-control-center')}catch{return Response.json({error:'PLAN_UPGRADE_REQUIRED'},{status:403})}
   const tenantId=actor.tenantId;
   const [invoices,bills,projects,periods]=await Promise.all([
     prisma.invoice.findMany({where:{tenantId},select:{id:true,number:true,currency:true,amount:true,paid:true,dueDate:true,status:true}}),

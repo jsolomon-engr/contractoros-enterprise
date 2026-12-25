@@ -1,4 +1,5 @@
-import {requireActor} from '@/lib/guard';
+import {requireSubscriptionModule} from '@/lib/subscription-module-access';
+import {requireActor,errorResponse} from '@/lib/guard';
 import {canUseLedger} from '@/lib/ledger-access';
 import {financeReport} from '@/lib/finance-report';
 export const dynamic='force-dynamic';
@@ -8,8 +9,9 @@ const csvCell=(v:string)=>{
 };
 export async function GET(){
   let actor;
-  try{actor=await requireActor()}catch{return Response.json({error:'Unauthenticated'},{status:401})}
+  try{actor=await requireActor()}catch(error){return errorResponse(error)}
   if(!canUseLedger(actor.role))return Response.json({error:'Forbidden'},{status:403});
+  try{await requireSubscriptionModule(actor.tenantId,'finance-reports')}catch{return Response.json({error:'PLAN_UPGRADE_REQUIRED'},{status:403})}
   const r=await financeReport(actor.tenantId);
   const lines=[['Code','Account','Type','Debit PHP','Credit PHP','Balance PHP'],
     ...r.rows.map(row=>[row.code,row.name,row.type,row.debit.toFixed(2),row.credit.toFixed(2),row.balance.toFixed(2)])];

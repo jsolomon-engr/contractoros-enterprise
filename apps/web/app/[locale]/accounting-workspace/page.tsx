@@ -1,11 +1,15 @@
+import {requireSubscriptionModule} from '@/lib/subscription-module-access';
+import {redirectForAuthError} from "@/lib/auth-redirect";
 import {prisma} from '@/lib/db';
 import {requireActor} from '@/lib/guard';
 import {redirect} from 'next/navigation';
 import Link from 'next/link';
 import Review from './review';
 export const dynamic='force-dynamic';
-export default async function AccountingWorkspace({params}:{params:{locale:string}}){
- let actor;try{actor=await requireActor()}catch{redirect('/login')}
+export default async function AccountingWorkspace({params:paramsPromise}:{params:Promise<{locale:string}>}){
+ const params = await paramsPromise;
+ let actor;try{actor=await requireActor()
+ await requireSubscriptionModule(actor.tenantId,'accounting-workspace');}catch (error) { redirectForAuthError(error); }
  if(!['ADMIN','ACCOUNTANT'].includes(actor.role))return <p>Access denied</p>;
  const tenantId=actor.tenantId;
  const [accounts,bills,journals]=await Promise.all([

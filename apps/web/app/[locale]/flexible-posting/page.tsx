@@ -1,10 +1,14 @@
+import {requireSubscriptionModule} from '@/lib/subscription-module-access';
+import {redirectForAuthError} from "@/lib/auth-redirect";
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {prisma} from '@/lib/db';
 import {requireActor} from '@/lib/guard';
 export const dynamic='force-dynamic';
-export default async function FlexiblePosting({params}:{params:{locale:string}}){
- let actor;try{actor=await requireActor()}catch{redirect('/login')}
+export default async function FlexiblePosting({params:paramsPromise}:{params:Promise<{locale:string}>}){
+ const params = await paramsPromise;
+ let actor;try{actor=await requireActor()
+ await requireSubscriptionModule(actor.tenantId,'flexible-posting');}catch (error) { redirectForAuthError(error); }
  if(!['ADMIN','ACCOUNTANT'].includes(actor.role))return <section className="panel">Access denied</section>;
  const t=actor.tenantId;
  const [accounts,bills]=await Promise.all([

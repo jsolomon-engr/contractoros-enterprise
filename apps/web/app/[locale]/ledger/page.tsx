@@ -1,3 +1,5 @@
+import {requireSubscriptionModule} from '@/lib/subscription-module-access';
+import {redirectForAuthError} from "@/lib/auth-redirect";
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import {prisma} from '@/lib/db';
@@ -11,11 +13,14 @@ const input = 'w-full rounded-md border border-slate-300 bg-transparent p-2';
 const button = 'rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white';
 const money = (value: {toFixed(n: number): string} | null | undefined) => value?.toFixed(2) ?? '0.00';
 
-export default async function LedgerPage({params, searchParams}: {
-  params: {locale: string}; searchParams: {notice?: string; error?: string; account?: string};
+export default async function LedgerPage({params:paramsPromise, searchParams:searchParamsPromise}: {
+  params: Promise<{locale: string}>; searchParams: Promise<{notice?: string; error?: string; account?: string}>;
 }) {
+  const params = await paramsPromise;
+  const searchParams = await searchParamsPromise;
   let actor;
-  try { actor = await requireActor(); } catch { redirect('/login'); }
+  try { actor = await requireActor()
+ await requireSubscriptionModule(actor.tenantId,'ledger');; } catch (error) { redirectForAuthError(error); }
   const home = `/${params.locale}/dashboard`;
   if (!canUseLedger(actor.role)) return <section className="panel" role="alert">
     <h1 className="text-xl font-semibold">Access denied</h1>

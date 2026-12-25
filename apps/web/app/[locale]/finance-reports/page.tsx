@@ -1,3 +1,5 @@
+import {requireSubscriptionModule} from '@/lib/subscription-module-access';
+import {redirectForAuthError} from "@/lib/auth-redirect";
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {Prisma} from '@prisma/client';
@@ -7,9 +9,11 @@ import {financeReport} from '@/lib/finance-report';
 
 export const dynamic = 'force-dynamic';
 const php = (n: Prisma.Decimal) => new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(n.toNumber());
-export default async function FinanceReports({params}:{params:{locale:string}}){
+export default async function FinanceReports({params:paramsPromise}:{params:Promise<{locale:string}>}){
+ const params = await paramsPromise;
   let actor;
-  try { actor = await requireActor(); } catch { redirect('/login'); }
+  try { actor = await requireActor()
+ await requireSubscriptionModule(actor.tenantId,'finance-reports');; } catch (error) { redirectForAuthError(error); }
   if (!canUseLedger(actor.role)) return <section className="panel" role="alert"><h1>Access denied</h1><p>Finance reports are restricted to Admin and Accountant.</p></section>;
   const report = await financeReport(actor.tenantId);
   const section = (title:string, rows: typeof report.rows, total:Prisma.Decimal) => <section className="panel space-y-3">

@@ -1,8 +1,8 @@
-import {requireActor} from '@/lib/guard';
+import {requireActor,errorResponse} from '@/lib/guard';
 import {prisma} from '@/lib/db';
 export const dynamic='force-dynamic';
 export async function GET(){
- let actor;try{actor=await requireActor()}catch{return Response.json({error:'Unauthorized'},{status:401})}
+ let actor;try{actor=await requireActor()}catch(error){return errorResponse(error)}
  const t=actor.tenantId;const role=actor.role;
  if(!['ADMIN','ACCOUNTANT','PROJECT_MANAGER'].includes(role))return Response.json({error:'Forbidden'},{status:403});
  const [invoices,vendors,bills,projects,items,requests,approvals,periods]=await Promise.all([

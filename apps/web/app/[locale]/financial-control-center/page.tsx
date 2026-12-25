@@ -1,3 +1,5 @@
+import {requireSubscriptionModule} from '@/lib/subscription-module-access';
+import {redirectForAuthError} from "@/lib/auth-redirect";
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {requireActor} from '@/lib/guard';
@@ -7,8 +9,10 @@ import {financeReconciliation} from '@/lib/finance-reconciliation';
 import {documentLedgerReconciliation} from '@/lib/document-ledger-reconciliation';
 import {accountingControls} from '@/lib/accounting-controls';
 export const dynamic='force-dynamic';
-export default async function FinancialControlCenter({params}:{params:{locale:string}}){
- let actor;try{actor=await requireActor()}catch{redirect('/login')}
+export default async function FinancialControlCenter({params:paramsPromise}:{params:Promise<{locale:string}>}){
+ const params = await paramsPromise;
+ let actor;try{actor=await requireActor()
+ await requireSubscriptionModule(actor.tenantId,'financial-control-center');}catch (error) { redirectForAuthError(error); }
  if(!canUseLedger(actor.role))return <section className="panel" role="alert"><h1>Access denied</h1></section>;
  const [finance,journals,documents,controls]=await Promise.all([
   financeReport(actor.tenantId),financeReconciliation(actor.tenantId),

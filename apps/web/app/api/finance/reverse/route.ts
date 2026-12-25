@@ -1,3 +1,4 @@
+import {requireSubscriptionModule} from '@/lib/subscription-module-access';
 import {Prisma} from '@prisma/client';
 import {z} from 'zod';
 import {prisma} from '@/lib/db';
@@ -9,7 +10,8 @@ function fail(s:string):never{throw new Invalid(s)}
 export async function POST(request:Request){
  try{
   if(process.env.V51_TEST_REVERSALS!=='enabled'||new URL(process.env.DATABASE_URL||'postgresql://invalid/invalid').pathname!=='/contractoros_v45_test')return Response.json({error:'Reversals disabled outside isolated test database'},{status:403});
-  const actor=await requireActor();if(!['ADMIN','ACCOUNTANT'].includes(actor.role))return Response.json({error:'Forbidden'},{status:403});
+  const actor=await requireActor();
+ await requireSubscriptionModule(actor.tenantId,'ledger');if(!['ADMIN','ACCOUNTANT'].includes(actor.role))return Response.json({error:'Forbidden'},{status:403});
   const parsed=body.safeParse(await request.json());if(!parsed.success)return Response.json({error:parsed.error.flatten()},{status:422});
   const {journalId,reason}=parsed.data,tenantId=actor.tenantId;
   const result=await prisma.$transaction(async tx=>{

@@ -1,3 +1,5 @@
+import {requireSubscriptionModule} from '@/lib/subscription-module-access';
+import {redirectForAuthError} from "@/lib/auth-redirect";
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {requireActor} from '@/lib/guard';
@@ -7,17 +9,17 @@ import {financeReconciliation} from '@/lib/finance-reconciliation';
 export const dynamic = 'force-dynamic';
 
 export default async function FinanceReconciliation({
-  params,
+  params:paramsPromise,
 }: {
-  params: {locale: string};
+  params: Promise<{locale: string}>;
 }) {
+  const params = await paramsPromise;
   let actor;
 
   try {
-    actor = await requireActor();
-  } catch {
-    redirect('/login');
-  }
+    actor = await requireActor()
+ await requireSubscriptionModule(actor.tenantId,'finance-reconciliation');;
+  } catch (error) { redirectForAuthError(error); }
 
   if (!canUseLedger(actor.role)) {
     return (

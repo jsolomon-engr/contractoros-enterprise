@@ -1,3 +1,4 @@
+import {requireSubscriptionModule} from '@/lib/subscription-module-access';
 import {NextRequest} from 'next/server';
 import {Prisma} from '@prisma/client';
 import {z} from 'zod';
@@ -37,6 +38,8 @@ export async function POST(request:NextRequest){
   if(!parsed.success)return Response.json({error:parsed.error.flatten()},{status:422});
   const v=parsed.data;
   if(!allowed[v.operation].includes(actor.role))return Response.json({error:'Forbidden'},{status:403});
+  const moduleForOperation:Record<string,string>={'invoice-payment':'invoices','vendor-bill':'accounting-workspace','bill-payment':'accounting-workspace','project-cost':'projects','stock-movement':'inventory','purchase-request':'purchase-orders','approval':'accounting-workspace','approval-decision':'accounting-workspace','accounting-period':'accounting-workspace'};
+  await requireSubscriptionModule(actor.tenantId,moduleForOperation[v.operation]);
   const tenantId=actor.tenantId;
   const created=await prisma.$transaction(async tx=>{
    let result:{id:string};
